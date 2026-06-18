@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net Default-Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Validation Blueprint for User Profiles
+    function isValidUser(data) {
+      return data.uid is string && data.uid.size() <= 128
+        && data.email is string && data.email.size() <= 256
+        && data.createdAt == request.time;
+    }
+
+    // Validation Blueprint for Friday Memories
+    function isValidMemory(data, ownerId) {
+      return data.id is string && data.id.size() <= 128
+        && data.userId == ownerId
+        && data.category is string && data.category.size() <= 64
+        && (data.category == "fact" || data.category == "preference" || data.category == "interest" || data.category == "mood" || data.category == "nickname")
+        && data.content is string && data.content.size() <= 2000;
+    }
+
+    // Matching User document
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      
+      allow create: if isOwner(userId) 
+        && isValidId(userId)
+        && isValidUser(request.resource.data);
+        
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && request.resource.data.uid == resource.data.uid;
+        
+      allow delete: if false;
+
+      // Subcollection memories
+      match /memories/{memoryId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(memoryId);
+        
+        allow create: if isOwner(userId)
+          && isValidId(memoryId)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && isValidMemory(request.resource.data, userId);
+          
+        allow update: if isOwner(userId)
+          && isValidId(memoryId)
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.updatedAt == request.time
+          && isValidMemory(request.resource.data, userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['category', 'content', 'updatedAt']);
+          
+        allow delete: if isOwner(userId) && isValidId(memoryId);
+      }
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Represents a registered user of Friday Assistant",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Unique auth identifier"
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User personal display name"
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "User profile picture avatar"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the user registered"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "Memory": {
+      "title": "Memory Record",
+      "description": "A specific piece of persistent context Friday remembers about the user",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique memory identifier"
+        },
+        "userId": {
+          "type": "string",
+          "description": "The owner of the memory record"
+        },
+        "category": {
+          "type": "string",
+          "description": "Type of memory, e.g., 'fact', 'preference', 'interest', 'mood', 'nickname'"
+        },
+        "content": {
+          "type": "string",
+          "description": "The textual content Friday should remember"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modified timestamp"
+        }
+      },
+      "required": ["id", "userId", "category", "content", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile root documents"
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": "Memory",
+      "description": "Subcollection of personal context attributes Friday remembers about this user"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Friday AI Assistant",
+  "description": "A real-time, voice-to-voice sassy AI assistant inspired by Friday, utilizing Gemini 3.1 Live API.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
