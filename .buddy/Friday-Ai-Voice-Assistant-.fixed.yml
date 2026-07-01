@@ -1,0 +1,7 @@
+- pipeline: friday-ai-voice-assistant
+  name: Friday Ai Voice Assistant
+  refs:
+  - refs/heads/main
+  fail_on_prepare_env_warning: true
+  events:
+  - type: WEBHOOK
